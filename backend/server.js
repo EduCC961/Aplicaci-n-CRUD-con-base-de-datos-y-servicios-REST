@@ -6,13 +6,14 @@ const { validarProducto, manejarError } = require('./validaciones');
 const app = express();
 const PORT = 3000;
 
-// Middleware
+// Permitir solicitudes de otros orígenes
 app.use(cors());
+// Permitir recibir JSON
 app.use(express.json());
 
-// ==================== ENDPOINTS CRUD ====================
+// ============ FUNCIONES DE PRODUCTOS ============
 
-// GET - Obtener todos los productos
+// Ver todos los productos
 app.get('/api/productos', async (req, res) => {
   try {
     const connection = await pool.getConnection();
@@ -31,7 +32,7 @@ app.get('/api/productos', async (req, res) => {
   }
 });
 
-// GET - Obtener producto por ID
+// Ver detalles de un producto específico
 app.get('/api/productos/:id', async (req, res) => {
   const { id } = req.params;
 
@@ -54,11 +55,11 @@ app.get('/api/productos/:id', async (req, res) => {
   }
 });
 
-// POST - Crear nuevo producto
+// Crear un nuevo producto
 app.post('/api/productos', async (req, res) => {
   const { nombre, descripcion, precio, cantidad, categoria } = req.body;
 
-  // Validación
+  // Validar que los datos sean correctos
   const validacion = validarProducto({ nombre, descripcion, precio, cantidad, categoria });
   if (!validacion.valido) {
     return manejarError(res, 400, validacion.errores.join(', '));
@@ -87,16 +88,17 @@ app.post('/api/productos', async (req, res) => {
   }
 });
 
-// PUT - Actualizar producto
+// Editar un producto existente
 app.put('/api/productos/:id', async (req, res) => {
   const { id } = req.params;
   const { nombre, descripcion, precio, cantidad, categoria } = req.body;
 
+  // Validar que el ID es correcto
   if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
     return manejarError(res, 400, 'ID debe ser un número entero positivo');
   }
 
-  // Validación
+  // Validar que los datos sean correctos
   const validacion = validarProducto({ nombre, descripcion, precio, cantidad, categoria });
   if (!validacion.valido) {
     return manejarError(res, 400, validacion.errores.join(', '));
@@ -106,10 +108,22 @@ app.put('/api/productos/:id', async (req, res) => {
     const connection = await pool.getConnection();
 
     // Verificar que el producto existe
-    const [existente] = await connection.query('SELECT id FROM productos WHERE id = ?', [id]);
+    const [existente] = await connection.query('SELECT nombre FROM productos WHERE id = ?', [id]);
     if (existente.length === 0) {
       connection.release();
       return manejarError(res, 404, 'Producto no encontrado');
+    }
+
+    // Si el nombre cambió, verificar que no exista otro producto con ese nombre
+    if (nombre !== existente[0].nombre) {
+      const [duplicado] = await connection.query(
+        'SELECT id FROM productos WHERE nombre = ? AND id != ?',
+        [nombre, id]
+      );
+      if (duplicado.length > 0) {
+        connection.release();
+        return manejarError(res, 400, 'El nombre del producto ya existe en otro producto');
+      }
     }
 
     await connection.query(
@@ -126,17 +140,15 @@ app.put('/api/productos/:id', async (req, res) => {
       data: rows[0]
     });
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
-      return manejarError(res, 400, 'El nombre del producto ya existe');
-    }
     manejarError(res, 500, 'Error al actualizar producto', error);
   }
 });
 
-// DELETE - Eliminar producto
+// Eliminar un producto
 app.delete('/api/productos/:id', async (req, res) => {
   const { id } = req.params;
 
+  // Validar que el ID es correcto
   if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
     return manejarError(res, 400, 'ID debe ser un número entero positivo');
   }
@@ -144,7 +156,7 @@ app.delete('/api/productos/:id', async (req, res) => {
   try {
     const connection = await pool.getConnection();
 
-    // Verificar que el producto existe
+    // Verificar que el producto existe antes de borrarlo
     const [producto] = await connection.query('SELECT nombre FROM productos WHERE id = ?', [id]);
     if (producto.length === 0) {
       connection.release();
@@ -164,18 +176,19 @@ app.delete('/api/productos/:id', async (req, res) => {
   }
 });
 
-// ==================== ENDPOINTS ADICIONALES ====================
 
-// GET - Búsqueda y filtrado
+// Buscar productos por nombre, descripción o categoría
 app.get('/api/productos/buscar/:termino', async (req, res) => {
   const { termino } = req.params;
   
+  // El término debe tener al menos 2 caracteres
   if (termino.length < 2) {
     return manejarError(res, 400, 'El término debe tener al menos 2 caracteres');
   }
 
   try {
     const connection = await pool.getConnection();
+    // Buscar coincidencias en nombre, descripción y categoría
     const busqueda = `%${termino}%`;
     const [rows] = await connection.query(
       'SELECT * FROM productos WHERE nombre LIKE ? OR descripcion LIKE ? OR categoria LIKE ? ORDER BY id DESC',
@@ -189,10 +202,11 @@ app.get('/api/productos/buscar/:termino', async (req, res) => {
   }
 });
 
-// GET - Estadísticas
+// Ver estadísticas del inventario (totales y promedios)
 app.get('/api/estadisticas', async (req, res) => {
   try {
     const connection = await pool.getConnection();
+    // Calcular totales y promedios de productos
     const [rows] = await connection.query(
       'SELECT COUNT(*) as total_productos, SUM(cantidad) as cantidad_total, AVG(precio) as precio_promedio, MIN(precio) as precio_minimo, MAX(precio) as precio_maximo FROM productos'
     );
@@ -204,22 +218,23 @@ app.get('/api/estadisticas', async (req, res) => {
   }
 });
 
-// ==================== MANEJO DE ERRORES ====================
-
+// Si la ruta no existe, devolver error 404
 app.use((req, res) => {
   manejarError(res, 404, 'Ruta no encontrada');
 });
 
+// Manejar errores del servidor
 app.use((err, req, res, next) => {
   console.error('Error:', err);
   manejarError(res, 500, 'Error interno del servidor');
 });
 
-// ==================== INICIAR SERVIDOR ====================
-
+// Iniciar el servidor en el puerto 3000
 app.listen(PORT, () => {
   console.log(`\n🚀 Servidor ejecutándose en http://localhost:${PORT}`);
   console.log(`📚 Documentación: http://localhost:${PORT}/api/productos\n`);
 });
+
+module.exports = app;
 
 module.exports = app;

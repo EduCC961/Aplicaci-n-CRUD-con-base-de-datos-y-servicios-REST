@@ -1,6 +1,6 @@
 const mysql = require('mysql2/promise');
 
-// Configuración de conexión
+// Configurar conexión a MySQL
 const pool = mysql.createPool({
   host: 'localhost',
   user: 'root',
@@ -11,10 +11,11 @@ const pool = mysql.createPool({
   queueLimit: 0
 });
 
-// Crear tabla si no existe
+// Crear la tabla de productos si no existe
 async function inicializarBD() {
   const connection = await pool.getConnection();
   try {
+    // Crear tabla con estructura
     await connection.query(`
       CREATE TABLE IF NOT EXISTS productos (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -27,12 +28,13 @@ async function inicializarBD() {
         fecha_actualizacion DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
       )
     `);
-    console.log('✓ Tabla productos inicializada');
+    console.log('✓ Tabla productos lista');
 
-    // Verificar si hay datos de ejemplo
+    // Verificar si hay productos de ejemplo
     const [rows] = await connection.query('SELECT COUNT(*) as count FROM productos');
     
     if (rows[0].count === 0) {
+      // Agregar 5 productos de ejemplo
       const ejemplos = [
         ['Laptop Dell', 'Laptop 15 pulgadas Intel i7', 899.99, 10, 'Electrónica'],
         ['Mouse Logitech', 'Mouse inalámbrico', 25.99, 50, 'Accesorios'],
@@ -47,16 +49,16 @@ async function inicializarBD() {
           ejemplo
         );
       }
-      console.log('✓ Datos de ejemplo insertados');
+      console.log('✓ Productos de ejemplo agregados');
     }
   } catch (error) {
-    console.error('Error al inicializar BD:', error.message);
+    console.error('Error en la base de datos:', error.message);
   } finally {
     connection.release();
   }
 }
 
-// Inicializar
+// Iniciar la base de datos cuando se carga el módulo
 inicializarBD();
 
 module.exports = pool;

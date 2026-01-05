@@ -1,130 +1,136 @@
-# 📦 Gestión de Productos - API REST + MySQL
+# Gestión de Productos
 
-API REST CRUD con **MySQL**, validación de datos e interfaz responsiva.
+Una aplicación completa para gestionar productos con **Node.js**, **Angular** y **MySQL**.
 
-## ✨ Características
+## ¿Qué es?
 
-- CRUD completo (Create, Read, Update, Delete)
-- 7 endpoints REST
-- Validación cliente-servidor
-- **Base de datos MySQL**
-- Interfaz responsiva
-- Búsqueda en tiempo real
-- 10 pruebas funcionales
+Es una aplicación web donde puedes:
+- **Agregar** nuevos productos
+- **Ver** todos los productos
+- **Editar** productos existentes
+- **Eliminar** productos
+- **Buscar** productos
+- Ver **estadísticas** del inventario
 
-## 🔧 Requisitos
+## Tecnologías usadas
 
-- Node.js 14+
-- MySQL 5.7+
-- Usuario: `root`
-- Contraseña: `admin`
-- Base de datos: `tienda`
+**Backend (servidor):**
+- Node.js (JavaScript en el servidor)
+- Express.js (framework para crear APIs)
+- MySQL (base de datos)
 
-## 🚀 Instalación
+**Frontend (página web):**
+- Angular 20 (framework para crear interfaces)
+- TypeScript (JavaScript mejorado)
+- CSS3 (estilos y animaciones)
 
-### 1. Crear base de datos MySQL
+## Requisitos antes de empezar
+
+Necesitas tener instalado:
+- **Node.js** (versión 18 o superior)
+- **MySQL** (base de datos)
+- **npm** (gestor de paquetes)
+
+También necesitas una base de datos MySQL llamada `tienda` con usuario `root` y contraseña `admin`.
+
+## ¿Cómo instalar?
+
+### Paso 1: Crear la base de datos
+
+Abre MySQL y ejecuta:
 
 ```sql
 CREATE DATABASE tienda;
 ```
 
-### 2. Instalar dependencias
+### Paso 2: Descargar el proyecto
+
+```bash
+git clone [url-del-proyecto]
+cd "Api Rest"
+```
+
+### Paso 3: Instalar el Backend
 
 ```bash
 cd backend
 npm install
-```
-
-## ▶️ Ejecutar
-
-**Terminal 1:**
-```bash
-cd backend
 node server.js
 ```
 
-**Terminal 2:**
-```bash
-cd frontend
-python -m http.server 8000
-```
+El servidor estará en `http://localhost:3000`
 
-Abre: `http://localhost:8000`
+### Paso 4: Instalar el Frontend
 
-## 🔌 Endpoints
-
-| Método | Ruta | Descripción |
-|--------|------|-------------|
-| GET | `/api/productos` | Listar todos |
-| GET | `/api/productos/:id` | Obtener uno |
-| POST | `/api/productos` | Crear |
-| PUT | `/api/productos/:id` | Actualizar |
-| DELETE | `/api/productos/:id` | Eliminar |
-| GET | `/api/productos/buscar/:term` | Buscar |
-| GET | `/api/estadisticas` | Estadísticas |
-
-## 🗄️ Base de Datos MySQL
-
-Tabla `productos` creada automáticamente:
-
-```sql
-CREATE TABLE productos (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(100) NOT NULL UNIQUE,
-  descripcion VARCHAR(500),
-  precio DECIMAL(10, 2) NOT NULL CHECK(precio > 0),
-  cantidad INT NOT NULL CHECK(cantidad >= 0),
-  categoria VARCHAR(50),
-  fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP,
-  fecha_actualizacion DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-)
-```
-
-## ✅ Validaciones
-
-| Campo | Reglas |
-|-------|--------|
-| Nombre | Requerido, 3-100 caracteres, único |
-| Precio | Requerido, mayor a 0 |
-| Cantidad | Requerido, entero no-negativo |
-| Descripción | Opcional, máx 500 caracteres |
-| Categoría | Opcional, máx 50 caracteres |
-
-## 🧪 Pruebas
+Abre otra terminal y ejecuta:
 
 ```bash
-cd backend
-node test.js
+cd frontend-angular
+npm install
+ng serve
 ```
 
-10 pruebas funcionales incluidas.
+La aplicación estará en `http://localhost:4200`
 
-## 📝 Ejemplo
+## Funciones disponibles
 
-```javascript
-// Crear
-fetch('http://localhost:3000/api/productos', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    nombre: 'Laptop',
-    precio: 899.99,
-    cantidad: 10
-  })
-})
+| Función | Ubicación | Descripción |
+|---------|-----------|-------------|
+| Listar productos | GET `/api/productos` | Ver todos los productos |
+| Ver un producto | GET `/api/productos/:id` | Ver detalles de un producto |
+| Crear producto | POST `/api/productos` | Agregar un nuevo producto |
+| Editar producto | PUT `/api/productos/:id` | Modificar un producto |
+| Eliminar producto | DELETE `/api/productos/:id` | Borrar un producto |
+| Buscar producto | GET `/api/productos/buscar/:termino` | Buscar por nombre o descripción |
+| Estadísticas | GET `/api/estadisticas` | Ver totales y promedios |
 
-// Obtener
-fetch('http://localhost:3000/api/productos')
-  .then(r => r.json())
-  .then(d => console.log(d))
+## Base de datos
+
+Se crea automáticamente una tabla llamada `productos` con estos campos:
+
+- **id**: Número único del producto (se genera automáticamente)
+- **nombre**: Nombre del producto (máximo 100 caracteres, no puede repetirse)
+- **descripcion**: Descripción del producto (opcional, máximo 500 caracteres)
+- **precio**: Precio del producto (mayor a 0)
+- **cantidad**: Cantidad disponible en inventario (no puede ser negativo)
+- **categoria**: Categoría del producto (opcional, máximo 50 caracteres)
+- **fecha_creacion**: Fecha y hora de creación (automática)
+- **fecha_actualizacion**: Fecha y hora de la última actualización (automática)
+
+## Reglas de validación
+
+Cuando crees o edites un producto, verifica que:
+
+- **Nombre**: Mínimo 3 caracteres, máximo 100 (obligatorio y único)
+- **Precio**: Debe ser mayor a 0 (obligatorio)
+- **Cantidad**: Debe ser 0 o más (obligatorio)
+- **Descripción**: Opcional, máximo 500 caracteres
+- **Categoría**: Opcional, máximo 50 caracteres
+
+## Ejemplos de uso
+
+### Crear un producto
+
+```bash
+curl -X POST http://localhost:3000/api/productos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Laptop",
+    "descripcion": "Laptop de 15 pulgadas",
+    "precio": 899.99,
+    "cantidad": 5,
+    "categoria": "Electrónica"
+  }'
 ```
 
-## 🛠️ Tech Stack
+### Ver todos los productos
 
-- Backend: Node.js, Express, **MySQL2**, CORS
-- Frontend: HTML5, CSS3, JavaScript (Fetch API)
-- BD: MySQL 5.7+
+```bash
+curl http://localhost:3000/api/productos
+```
 
-## 📄 Licencia
+### Buscar productos
 
-MIT
+```bash
+curl http://localhost:3000/api/productos/buscar/laptop
+```
