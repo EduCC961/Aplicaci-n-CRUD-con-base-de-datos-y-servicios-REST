@@ -1,0 +1,39 @@
+# Node modules
+node_modules/
+npm-debug.log
+package-lock.json
+yarn.lock
+
+# Base de datos
+*.db
+*.sqlite
+*.sqlite3
+
+# Archivos de editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Distribución
+dist/
+build/
+
+# Ambiente
+.env
+.env.local
+.env.*.local
+
+# Caché
+.cache/
+*.cache
+
+# Temporal
+tmp/
+temp/
