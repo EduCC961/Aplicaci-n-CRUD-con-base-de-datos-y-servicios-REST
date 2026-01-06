@@ -231,8 +231,8 @@ app.use((err, req, res, next) => {
 
 // Iniciar el servidor en el puerto 3000
 app.listen(PORT, () => {
-  console.log(`\n🚀 Servidor ejecutándose en http://localhost:${PORT}`);
-  console.log(`📚 Documentación: http://localhost:${PORT}/api/productos\n`);
+  console.log(`\n Servidor ejecutándose en http://localhost:${PORT}`);
+  console.log(`Documentación: http://localhost:${PORT}/api/productos\n`);
 });
 
 module.exports = app;

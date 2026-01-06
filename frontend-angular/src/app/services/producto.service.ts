@@ -60,7 +60,7 @@ export class ProductoService {
     return this.http.get<ApiResponse<Producto[]>>(`${this.apiUrl}/productos/buscar/${termino}`);
   }
 
-  // Obtener estadísticas del inventario (totales y promedios)
+  // Obtener estadísticas del inventario 
   getEstadisticas(): Observable<ApiResponse<any>> {
     return this.http.get<ApiResponse<any>>(`${this.apiUrl}/estadisticas`);
   }
